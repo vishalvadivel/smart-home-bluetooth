@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Automation - NextGen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top, #0f2027, #203a43, #090d16);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Animated Background Grid */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: linear-gradient(rgba(0, 242, 254, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    z-index: -1;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: 0 0 35px rgba(0, 242, 254, 0.15);
+    position: relative;
+  }
+
+  /* Innovative Power Core Logo */
+  .power-core {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    border: 3px solid #38bdf8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.6), inset 0 0 15px rgba(56, 189, 248, 0.4);
+    position: relative;
+    transition: all 0.5s ease;
+  }
+
+  .power-core.unlocking {
+    border-color: #22c55e;
+    box-shadow: 0 0 35px #22c55e, inset 0 0 20px #22c55e;
+    transform: rotate(360deg) scale(1.1);
+  }
+
+  .power-icon {
+    font-size: 32px;
+    color: #38bdf8;
+    transition: color 0.4s;
+  }
+
+  .power-core.unlocking .power-icon {
+    color: #22c55e;
+  }
+
+  .title {
+    font-family: 'Orbitron', sans-serif;
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 5px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 22px;
+  }
+
+  /* Floating Input Box */
+  .input-group {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 14px 42px 14px 15px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    color: #f8fafc;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+  }
+
+  .input-group input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  }
+
+  .toggle-pass {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #94a3b8;
+    font-size: 14px;
+    user-select: none;
+  }
+
+  /* Relay Mode Selector Pill */
+  .mode-label {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .mode-selector {
+    display: flex;
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 12px;
+    padding: 4px;
+    border: 1px solid #334155;
+    margin-bottom: 20px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    color: #94a3b8;
+    transition: 0.3s;
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
+  }
+
+  /* Unlock Button */
+  .unlock-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #0284c7, #2563eb);
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(37, 99, 235, 0.4);
+    transition: 0.3s;
+  }
+
+  .unlock-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.6);
+  }
+
+  .error-msg {
+    color: #f87171;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 12px;
+    min-height: 18px;
+  }
+
+  .hidden { display: none; }
+
+  /* DASHBOARD STYLES */
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .bt-badge {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid #10b981;
+    color: #34d399;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .bt-badge.connected {
+    background: #10b981;
+    color: #0f172a;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .device-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 16px 12px;
+    text-align: center;
+    transition: 0.3s;
+  }
+
+  .device-card.active-card {
+    border-color: #22c55e;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+  }
+
+  .device-icon { font-size: 28px; margin-bottom: 6px; }
+  .device-name { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: #e2e8f0; }
+
+  .switch-btn {
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-radius: 10px;
+    background: #ef4444;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .switch-btn.on {
+    background: #22c55e;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .log-header h4 { font-size: 13px; color: #38bdf8; }
+
+  .clear-btn {
+    background: #334155;
+    color: #cbd5e1;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .log-box {
+    background: rgba(9, 13, 22, 0.8);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { padding: 8px; text-align: left; border-bottom: 1px solid #1e293b; }
+  th { color: #38bdf8; position: sticky; top: 0; background: #0f172a; }
+
+  .logout-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #475569;
+    color: #94a3b8;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- INNOVATIVE LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="power-core" id="powerCore">
+      <span class="power-icon">⏻</span>
+    </div>
+    <h1 class="title">SMART HOME OS</h1>
+    <p class="subtitle">Bluetooth Relay Automation System</p>
+
+    <div class="input-group">
+      <input type="text" id="username" placeholder="Operator Name (e.g. Vishal)" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Access Key (CONTROL)">
+      <span class="toggle-pass" onclick="togglePassword()">SHOW</span>
+    </div>
+
+    <span class="mode-label">Select Hardware Module:</span>
+    <div class="mode-selector">
+      <div class="mode-btn" id="mode2Btn" onclick="selectMode(2)">2-Channel Relay</div>
+      <div class="mode-btn active" id="mode4Btn" onclick="selectMode(4)">4-Channel Relay</div>
+    </div>
+
+    <button class="unlock-btn" onclick="authenticate()">INITIALIZE SYSTEM</button>
+    <p class="error-msg" id="errorMsg"></p>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboardScreen" class="hidden">
+    <div class="dash-header">
+      <div>
+        <span style="font-size: 11px; color: #94a3b8;">OPERATOR ACTIVE</span>
+        <h3 id="displayUser" style="color: #38bdf8; font-size: 17px;">Vishal</h3>
+      </div>
+      <button class="bt-badge" id="btConnectBtn" onclick="connectBluetooth()">⚡ Connect BT</button>
+    </div>
+
+    <div class="grid">
+      <div class="device-card" id="card1">
+        <div class="device-icon">💡</div>
+        <div class="device-name">Light 1</div>
+        <button class="switch-btn" id="btn1" onclick="toggleDevice(1, 'Light 1', 'A', 'a')">OFF</button>
+      </div>
+
+      <div class="device-card" id="card2">
+        <div class="device-icon">🌀</div>
+        <div class="device-name">Fan</div>
+        <button class="switch-btn" id="btn2" onclick="toggleDevice(2, 'Fan', 'B', 'b')">OFF</button>
+      </div>
+
+      <div class="device-card" id="card3">
+        <div class="device-icon">🔌</div>
+        <div class="device-name">Socket</div>
+        <button class="switch-btn" id="btn3" onclick="toggleDevice(3, 'Socket', 'C', 'c')">OFF</button>
+      </div>
+
+      <div class="device-card" id="card4">
+        <div class="device-icon">💡</div>
+        <div class="device-name">Light 2</div>
+        <button class="switch-btn" id="btn4" onclick="toggleDevice(4, 'Light 2', 'D', 'd')">OFF</button>
+      </div>
+    </div>
+
+    <div class="log-header">
+      <h4>ACTIVITY LOG (DATE & TIME)</h4>
+      <button class="clear-btn" onclick="clearLogs()">Clear History</button>
+    </div>
+
+    <div class="log-box">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Load</th>
+            <th>State</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">Lock System</button>
+  </div>
+</div>
+
+<script>
+  let currentUser = "";
+  let selectedChannels = 4;
+  let states = { 1: false, 2: false, 3: false, 4: false };
+  let btCharacteristic = null;
+
+  function togglePassword() {
+    const passInput = document.getElementById("password");
+    const toggleText = document.querySelector(".toggle-pass");
+    if (passInput.type === "password") {
+      passInput.type = "text";
+      toggleText.innerText = "HIDE";
+    } else {
+      passInput.type = "password";
+      toggleText.innerText = "SHOW";
+    }
+  }
+
+  function selectMode(channels) {
+    selectedChannels = channels;
+    document.getElementById("mode2Btn").classList.toggle("active", channels === 2);
+    document.getElementById("mode4Btn").classList.toggle("active", channels === 4);
+  }
+
+  function authenticate() {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (!user) {
+      errorMsg.innerText = "⚠️ Operator name enter pannunga!";
+      return;
+    }
+
+    if (pass === "CONTROL") {
+      errorMsg.innerText = "";
+      currentUser = user;
+      
+      // Trigger Power Core Unlock Animation
+      document.getElementById("powerCore").classList.add("unlocking");
+      
+      setTimeout(() => {
+        document.getElementById("displayUser").innerText = currentUser;
+        
+        // Show 2 or 4 channels based on selection
+        if (selectedChannels === 2) {
+          document.getElementById("card3").classList.add("hidden");
+          document.getElementById("card4").classList.add("hidden");
+        } else {
+          document.getElementById("card3").classList.remove("hidden");
+          document.getElementById("card4").classList.remove("hidden");
+        }
+
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("dashboardScreen").classList.remove("hidden");
+        loadLogs();
+      }, 650);
+    } else {
+      errorMsg.innerText = "❌ Invalid Access Key! Common Password: CONTROL";
+    }
+  }
+
+  function logout() {
+    location.reload();
+  }
+
+  async function connectBluetooth() {
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+      });
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+      btCharacteristic = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+      
+      const btBtn = document.getElementById("btConnectBtn");
+      btBtn.innerText = "● Connected";
+      btBtn.classList.add("connected");
+    } catch (error) {
+      alert("HC-05 Bluetooth use pannina MIT App Inventor APK vazhiya connect pannunga. BLE (ESP32/HM-10) direct-a connect aagum!");
+    }
+  }
+
+  async function sendBTData(cmd) {
+    if (window.AppInventor) {
+      window.AppInventor.setWebViewString(cmd);
+    }
+    if (btCharacteristic) {
+      let encoder = new TextEncoder();
+      await btCharacteristic.writeValue(encoder.encode(cmd));
+    }
+  }
+
+  function toggleDevice(id, name, onCmd, offCmd) {
+    states[id] = !states[id];
+    const btn = document.getElementById("btn" + id);
+    const card = document.getElementById("card" + id);
+    const statusText = states[id] ? "ON" : "OFF";
+    const cmdToSend = states[id] ? onCmd : offCmd;
+
+    btn.innerText = statusText;
+    btn.classList.toggle("on", states[id]);
+    card.classList.toggle("active-card", states[id]);
+
+    sendBTData(cmdToSend);
+    addLog(currentUser, name, statusText);
+  }
+
+  function addLog(user, device, status) {
+    const now = new Date();
+    const dateTime = now.toLocaleDateString('en-IN') + " | " + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    let logs = JSON.parse(localStorage.getItem("homeLogs")) || [];
+    logs.unshift({ user, device, status, dateTime });
+    localStorage.setItem("homeLogs", JSON.stringify(logs));
+    loadLogs();
+  }
+
+  function loadLogs() {
+    let logs = JSON.parse(localStorage.getItem("homeLogs")) || [];
+    const tbody = document.getElementById("logTableBody");
+    tbody.innerHTML = "";
+    logs.forEach(log => {
+      const color = log.status === "ON" ? "#22c55e" : "#ef4444";
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${log.user}</strong></td>
+          <td>${log.device}</td>
+          <td style="color:${color}; font-weight:bold;">${log.status}</td>
+          <td>${log.dateTime}</td>
+        </tr>
+      `;
+    });
+  }
+
+  function clearLogs() {
+    localStorage.removeItem("homeLogs");
+    loadLogs();
+  }
+</script>
+
+</body>
+</html>
+
